@@ -69,13 +69,13 @@ async saveAd(id,slot){const g=x=>document.getElementById(x+id),file=g('f').files
 async addMedia(e){e.preventDefault();const f=new FormData(e.target),file=f.get('file'),path=`media/${Date.now()}-${file.name.replace(/[^\w.]/g,'_')}`,up=await sb.storage.from('media').upload(path,file);if(up.error)return alert(up.error.message);return A.done((await sb.from('media').insert({title:f.get('title'),kind:file.type.startsWith('video')?'video':'photo',url:sb.storage.from('media').getPublicUrl(path).data.publicUrl,name:file.name,likes:0})).error)},
 track(t,m,x){if(!isAdm)track(t,m,x)},viewOnce(el,id){if(el.dataset.v)return;el.dataset.v=1;A.track('view',id)},
 async saveCat(id){const g=x=>document.getElementById(x+id).value;A.done((await sb.from('categories').update({name:g('cn'),description:g('cd')}).eq('id',id)).error)},
-async savePrompt(id){const g=x=>document.getElementById(x+id).value;A.done((await sb.from('prompts').update({category_id:g('pc'),title:g('pt'),body:g('pb')}).eq('id',id)).error)},
+async savePrompt(id){const g=x=>document.getElementById(x+id).value;A.done((awagetElementByIdit sb.from('prompts').update({category_id:g('pc'),title:g('pt'),body:g('pb')}).eq('id',id)).error)},
 per(v){PER=+v;D0=D1='';route()},dt(i,v){if(i)D1=v;else D0=v;route()},
 async like(id){await sb.rpc('toggle_like',{p_id:id});route()},
 async comment(e,id){e.preventDefault();const b=new FormData(e.target).get('body').trim();if(b)await sb.from('comments').insert({media_id:id,body:b});route();return false},
 done(err){if(err)alert(err.message);else route();return false}};
 async function ads(pg){const{data}=await sb.from('ads').select('slot,title,image_url,target_url').in('slot',[pg+'_top',pg+'_bottom']).eq('enabled',true);
- (data||[]).forEach(a=>{if(!ok(a.target_url))return;const el=document.getElementById(a.slot.endsWith('top')?'adT':'adB');
+ (data||[]).forEach(a=>{if(!ok(a.target_url))return;const el=document.(a.slot.endsWith('top')?'adT':'adB');
  el.innerHTML=`<a href="${esc(a.target_url)}" target="_blank" rel="noopener sponsored nofollow" onclick="A.click('${a.slot}',this.href)">${ok(a.image_url)?`<img src="${esc(a.image_url)}" alt="${esc(a.title)}">`:esc(a.title||a.target_url)}</a><small>Ad</small>`;seen(el,()=>A.track('imp',null,{slot:a.slot}))})}
 async function route(){const hs=location.hash.replace(/^#\/?/,''),k=hs.indexOf('-'),p0=k<0?hs:hs.slice(0,k),id=k<0?undefined:hs.slice(k+1),p=p0||'home';
  if(!PAGES[p])return go('#');
