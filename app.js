@@ -69,7 +69,7 @@ async saveAd(id,slot){const g=x=>document.getElementById(x+id),file=g('f').files
 async addMedia(e){e.preventDefault();const f=new FormData(e.target),file=f.get('file'),path=`media/${Date.now()}-${file.name.replace(/[^\w.]/g,'_')}`,up=await sb.storage.from('media').upload(path,file);if(up.error)return alert(up.error.message);return A.done((await sb.from('media').insert({title:f.get('title'),kind:file.type.startsWith('video')?'video':'photo',url:sb.storage.from('media').getPublicUrl(path).data.publicUrl,name:file.name,likes:0})).error)},
 track(t,m,x){if(!isAdm)track(t,m,x)},viewOnce(el,id){if(el.dataset.v)return;el.dataset.v=1;A.track('view',id)},
 async saveCat(id){const g=x=>document.getElementById(x+id).value;A.done((await sb.from('categories').update({name:g('cn'),description:g('cd')}).eq('id',id)).error)},
-async savePrompt(id){const g=x=>document.getElementById(x+id).value;A.done((awagetElementByIdit sb.from('prompts').update({category_id:g('pc'),title:g('pt'),body:g('pb')}).eq('id',id)).error)},
+async savePrompt(id){const g=x=>document.getElementById(x+id).value;A.done((await sb.from('prompts').update({category_id:g('pc'),title:g('pt'),body:g('pb')}).eq('id',id)).error)},
 per(v){PER=+v;D0=D1='';route()},dt(i,v){if(i)D1=v;else D0=v;route()},
 async like(id){await sb.rpc('toggle_like',{p_id:id});route()},
 async comment(e,id){e.preventDefault();const b=new FormData(e.target).get('body').trim();if(b)await sb.from('comments').insert({media_id:id,body:b});route();return false},
