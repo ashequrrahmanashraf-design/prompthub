@@ -88,7 +88,7 @@ const auth = reg => ({
 const PAGES = {
   home: () => ({
     ads: 'home',
-    html: `<main class="stage"><img src="assets/home.jpg" alt="A serious panda glaring out of the dark" width="736" height="1308"><h1 class="welcome"><span class="welcome-lead">Welcome to</span><span class="welcome-name">PromptHub</span></h1><nav class="actions" aria-label="Account"><a class="hbtn btn-login" href="#login">Log In</a><a class="hbtn btn-create" href="#register">Create New Account</a></nav></main>`
+    html: `<main class="stage"><img src="home.jpg" alt="A serious panda glaring out of the dark" width="736" height="1308"><h1 class="welcome"><span class="welcome-lead">Welcome to</span><span class="welcome-name">PromptHub</span></h1><nav class="actions" aria-label="Account"><a class="hbtn btn-login" href="#login">Log In</a><a class="hbtn btn-create" href="#register">Create New Account</a></nav></main>`
   }),
   login: () => auth(false),
   register: () => auth(true),
