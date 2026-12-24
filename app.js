@@ -197,7 +197,7 @@ const PAGES = {
       mcat: `<form class="arow" onsubmit="return A.addCat(event)"><input name="name" placeholder="New category name" required><input name="description" placeholder="Description"><button>Add</button></form>${cats.map(x => `<div class="arow"><input id="cn${x.id}" value="${esc(x.name)}"><input id="cd${x.id}" value="${esc(x.description)}"><button onclick="A.saveCat('${x.id}')">Save</button><button onclick="A.del('categories','${x.id}')">Delete</button></div>`).join('')}`,
       mprompts: `<form class="card" onsubmit="return A.addPrompt(event)"><select name="category_id" required>${cats.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input name="title" placeholder="Title" required style="margin-top:8px"><textarea name="body" rows="4" placeholder="Prompt text" required style="margin:8px 0"></textarea><button>Add prompt</button></form>${pr.map(x => `<div class="card"><select id="pc${x.id}">${cats.map(c => `<option value="${c.id}"${c.id === x.category_id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select><input id="pt${x.id}" value="${esc(x.title)}" style="margin-top:8px"><textarea id="pb${x.id}" rows="3" style="margin:8px 0">${esc(x.body)}</textarea><button onclick="A.savePrompt('${x.id}')">Save</button> <button onclick="A.del('prompts','${x.id}')">Delete</button></div>`).join('')}`,
       medits: `<form class="card" onsubmit="return A.addMedia(event)"><input name="title" placeholder="Title" required><input name="file" type="file" accept="image/*,video/*" required style="margin:8px 0"><button>Upload</button></form>${md.map(x => `<div class="card"><b>${esc(x.title)}</b> <span class="sub">${x.kind} · ${dl[x.id] || 0} downloads · ${x.likes || 0} likes</span> <button onclick="A.del('media','${x.id}')" style="float:right">Delete</button></div>`).join('')}`,
-      mads: ad.map(x => `<div class="card"><b>${x.slot}</b> <span class="sub">${imp[x.slot] || 0} impressions · ${x.clicks} clicks</span><input id="t${x.id}" value="${esc(x.title)}" placeholder="Text / alt" style="margin:8px 0"><input id="u${x.id}" value="${esc(x.target_url)}" placeholder="https://..."><input id="i${x.id}" type="hidden" value="${esc(x.image_url)}"><input id="f${x.id}" type="file" accept="image/*" style="margin:8px 0"><label><input id="e${x.id}" type="checkbox" style="width:auto" ${x.enabled ? 'checked' : ''}> Enabled</label> <button onclick="A.saveAd('${x.id}','${x.slot}')">Save</button></div>`).join(''),
+      mads: ad.map(x => `<div class="card"><b>${x.slot}</b> <span class="sub">${imp[x.slot] || 0} impressions · ${x.clicks} clicks</span><input id="t${x.id}" value="${esc(x.title)}" placeholder="Text / alt" style="margin:8px 0"><input id="u${x.id}" value="${esc(x.target_url)}" placeholder="https://..."><input id="i${x.id}" type="hidden" value="${esc(x.image_url)}"><input id="f${x.id}" type="file" accept="image/*" style="margin:8px 0"><label><input id="e${x.id}" type="checkbox" style="width:auto" ${x.enabled ? 'checked' : ''}> Enabled</label> <button onclick="A.saveAd('${x.id}','${x.slot}')">Save</button> <button onclick="A.removeAd('${x.id}')">Remove</button></div>`).join(''),
       mcomments: cms.map(x => `<div class="card"><b>${esc(x.author)}</b> on <span class="sub">${nm(md, x.media_id, 'title')}</span><p style="margin:6px 0">${esc(x.body)}</p><button onclick="A.del('comments','${x.id}')">Delete</button></div>`).join('') || '<p class="sub">No comments yet.</p>',
       security: pn('Admin Access', 'Who can open this dashboard', '<p>Only the one admin Gmail saved in the database can open this dashboard. Supabase checks every read and write on the server (row-level security), so hiding the page is not the only protection.</p><span class="tag">Turn on 2-step verification for this Gmail and your Supabase account</span>')
     };
@@ -287,6 +287,15 @@ const A = {
       img = sb.storage.from('ad-images').getPublicUrl(path).data.publicUrl;
     }
     A.done((await sb.from('ads').update({ title: g('t').value, target_url: url || null, image_url: img, enabled: g('e').checked }).eq('id', id)).error);
+  },
+  async removeAd(id) {
+    if (!confirm('Remove this advertisement?')) return;
+    return A.done((await sb.from('ads').update({
+      title: null,
+      target_url: null,
+      image_url: null,
+      enabled: false
+    }).eq('id', id)).error);
   },
   async addMedia(e) {
     e.preventDefault();
