@@ -78,20 +78,19 @@ async function setUser(s) {
   }
 }
 
-const bar = () => `<header class="bar"><a href="#explore">PromptHub</a><span>${isAdm ? '<a href="#admin">Admin</a>' : ''}<a href="#" onclick="A.out();return false">Log out</a></span></header>`;
+const bar = () => `<header class="bar"><a href="#explore">PromptHub</a><span>${isAdm ? '<a href="#admin">Admin</a>' : ''}${user ? '<a href="#" onclick="A.out();return false">Log out</a>' : ''}</span></header>`;
 
-const auth = reg => ({
-  ads: reg ? 'register' : 'login',
-  html: `<main class="wrap narrow"><h2>${reg ? 'Register' : 'Login'}</h2><form onsubmit="return A.auth(event,${reg})"><input name="email" type="email" placeholder="Gmail address" required ${reg ? 'pattern=".+@gmail\\.com" title="Please use your Gmail address"' : ''}><input name="password" type="password" placeholder="Password" minlength="6" required><button>${reg ? 'REGISTER' : 'LOGIN'}</button><p class="msg" id="msg"></p></form><a href="#${reg ? 'login' : 'register'}">${reg ? 'Have an account? Login' : 'New here? Register'}</a> · <a href="#">Home</a></main>`
+const auth = () => ({
+  ads: 'login',
+  html: `<main class="wrap narrow"><h2>Admin Login</h2><form onsubmit="return A.auth(event,false)"><input name="email" type="email" placeholder="Admin Gmail address" required><input name="password" type="password" placeholder="Admin Password" minlength="6" required><button>ADMIN LOGIN</button><p class="msg" id="msg"></p></form><a href="#">Home</a></main>`
 });
 
 const PAGES = {
   home: () => ({
     ads: 'home',
-    html: `<main class="stage"><img src="home.jpg" alt="A serious panda glaring out of the dark" width="736" height="1308"><h1 class="welcome"><span class="welcome-lead">Welcome to</span><span class="welcome-name">PromptHub</span></h1><nav class="actions" aria-label="Account"><a class="hbtn btn-login" href="#login">Log In</a><a class="hbtn btn-create" href="#register">Create New Account</a></nav></main>`
+    html: `<main class="stage"><img src="home.jpg" alt="A serious panda glaring out of the dark" width="736" height="1308"><h1 class="welcome"><span class="welcome-lead">Welcome to</span><span class="welcome-name">PromptHub</span></h1><nav class="actions" aria-label="Explore"><a class="hbtn btn-login" href="#explore">Explore Site</a></nav></main>`
   }),
-  login: () => auth(false),
-  register: () => auth(true),
+  login: () => auth(),
 
   async explore() {
     const { data } = await sb.from('categories').select().order('name');
@@ -238,7 +237,7 @@ const A = {
     const f = new FormData(e.target), m = document.getElementById('msg');
     m.textContent = 'Please wait…';
     const c = { email: f.get('email').trim(), password: f.get('password') };
-    const { data, error } = reg ? await sb.auth.signUp(c) : await sb.auth.signInWithPassword(c);
+    const { data, error } = await sb.auth.signInWithPassword(c);
     if (error) { m.textContent = error.message; return false; }
     if (!data.session) { m.textContent = 'Check your email to confirm your account, then log in.'; return false; }
     await setUser(data.session);
@@ -358,7 +357,6 @@ async function route() {
         p = p0 || 'home';
 
   if (!PAGES[p]) return go('#');
-  if ((p === 'explore' || p === 'prompts' || p === 'media') && !user) return go('#login');
   if ((p === 'login' || p === 'register') && user) return go('#explore');
   if (p === 'admin' && !isAdm) return go(user ? '#explore' : '#login');
 
