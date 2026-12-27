@@ -1,4 +1,4 @@
-Const sb = supabase.createClient(CFG.URL, CFG.KEY),
+const sb = supabase.createClient(CFG.URL, CFG.KEY),
       app = document.getElementById('app');
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
