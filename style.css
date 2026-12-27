@@ -29,9 +29,11 @@ body.public-page::before{
   position:fixed;
   inset:0;
   z-index:-1;
-  background:
-    linear-gradient(rgba(42,24,16,.65),rgba(28,15,9,.82)),
-    url("home.jpg") center center/cover no-repeat;
+  background-color:#000;
+  background-image:url("home.jpg");
+  background-repeat:no-repeat;
+  background-position:center center;
+  background-size:min(100vw,56.27dvh) auto;
   pointer-events:none;
 }
 
