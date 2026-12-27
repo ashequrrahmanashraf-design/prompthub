@@ -1,4 +1,4 @@
-const sb = supabase.createClient(CFG.URL, CFG.KEY),
+Const sb = supabase.createClient(CFG.URL, CFG.KEY),
       app = document.getElementById('app');
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
@@ -196,7 +196,18 @@ const PAGES = {
       mcat: `<form class="arow" onsubmit="return A.addCat(event)"><input name="name" placeholder="New category name" required><input name="description" placeholder="Description"><button>Add</button></form>${cats.map(x => `<div class="arow"><input id="cn${x.id}" value="${esc(x.name)}"><input id="cd${x.id}" value="${esc(x.description)}"><button onclick="A.saveCat('${x.id}')">Save</button><button onclick="A.del('categories','${x.id}')">Delete</button></div>`).join('')}`,
       mprompts: `<form class="card" onsubmit="return A.addPrompt(event)"><select name="category_id" required>${cats.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input name="title" placeholder="Title" required style="margin-top:8px"><textarea name="body" rows="4" placeholder="Prompt text" required style="margin:8px 0"></textarea><button>Add prompt</button></form>${pr.map(x => `<div class="card"><select id="pc${x.id}">${cats.map(c => `<option value="${c.id}"${c.id === x.category_id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select><input id="pt${x.id}" value="${esc(x.title)}" style="margin-top:8px"><textarea id="pb${x.id}" rows="3" style="margin:8px 0">${esc(x.body)}</textarea><button onclick="A.savePrompt('${x.id}')">Save</button> <button onclick="A.del('prompts','${x.id}')">Delete</button></div>`).join('')}`,
       medits: `<form class="card" onsubmit="return A.addMedia(event)"><input name="title" placeholder="Title" required><input name="file" type="file" accept="image/*,video/*" required style="margin:8px 0"><button>Upload</button></form>${md.map(x => `<div class="card"><b>${esc(x.title)}</b> <span class="sub">${x.kind} · ${dl[x.id] || 0} downloads · ${x.likes || 0} likes</span> <button onclick="A.del('media','${x.id}')" style="float:right">Delete</button></div>`).join('')}`,
-      mads: ad.map(x => `<div class="card"><b>${x.slot}</b> <span class="sub">${imp[x.slot] || 0} impressions · ${x.clicks} clicks</span><input id="t${x.id}" value="${esc(x.title)}" placeholder="Text / alt" style="margin:8px 0"><input id="u${x.id}" value="${esc(x.target_url)}" placeholder="https://..."><input id="i${x.id}" type="hidden" value="${esc(x.image_url)}"><input id="f${x.id}" type="file" accept="image/*" style="margin:8px 0"><label><input id="e${x.id}" type="checkbox" style="width:auto" ${x.enabled ? 'checked' : ''}> Enabled</label> <button onclick="A.saveAd('${x.id}','${x.slot}')">Save</button> <button onclick="A.removeAd('${x.id}')">Remove</button></div>`).join(''),
+      mads: ad.map(x => `<div class="card">
+  <b>${x.slot}</b>
+  <span class="sub">${imp[x.slot] || 0} impressions · ${x.clicks} clicks</span>
+  <input id="t${x.id}" value="${esc(x.title)}" placeholder="Ad title" style="margin:8px 0">
+  <input id="u${x.id}" value="${esc(x.target_url)}" placeholder="Advertisement link">
+  <input id="i${x.id}" type="hidden" value="${esc(x.image_url)}">
+  <input id="f${x.id}" type="file" accept="image/*" style="margin:8px 0">
+  <textarea id="c${x.id}" rows="5" placeholder="Paste third-party ad code here" style="width:100%;margin:8px 0">${esc(x.ad_code || '')}</textarea>
+  <label><input id="e${x.id}" type="checkbox" style="width:auto" ${x.enabled ? 'checked' : ''}> Enabled</label>
+  <button onclick="A.saveAd('${x.id}','${x.slot}')">Save</button>
+  <button onclick="A.removeAd('${x.id}')">Remove</button>
+</div>`).join(''),
       mcomments: cms.map(x => `<div class="card"><b>${esc(x.author)}</b> on <span class="sub">${nm(md, x.media_id, 'title')}</span><p style="margin:6px 0">${esc(x.body)}</p><button onclick="A.del('comments','${x.id}')">Delete</button></div>`).join('') || '<p class="sub">No comments yet.</p>',
       security: pn('Admin Access', 'Who can open this dashboard', '<p>Only the one admin Gmail saved in the database can open this dashboard. Supabase checks every read and write on the server (row-level security), so hiding the page is not the only protection.</p><span class="tag">Turn on 2-step verification for this Gmail and your Supabase account</span>')
     };
@@ -276,23 +287,39 @@ const A = {
   async saveAd(id, slot) {
     const g = x => document.getElementById(x + id),
           file = g('f').files[0],
-          url = g('u').value.trim();
+          url = g('u').value.trim(),
+          code = g('c').value.trim();
+
     let img = g('i').value || null;
-    if (url && !ok(url)) return alert('URL must start with http:// or https://');
+
+    if (url && !ok(url))
+      return alert('URL must start with http:// or https://');
+
     if (file) {
       const path = `${slot}-${Date.now()}-${file.name.replace(/[^\w.]/g, '_')}`,
             up = await sb.storage.from('ad-images').upload(path, file);
+
       if (up.error) return alert(up.error.message);
+
       img = sb.storage.from('ad-images').getPublicUrl(path).data.publicUrl;
     }
-    A.done((await sb.from('ads').update({ title: g('t').value, target_url: url || null, image_url: img, enabled: g('e').checked }).eq('id', id)).error);
+
+    return A.done((await sb.from('ads').update({
+      title: g('t').value,
+      target_url: url || null,
+      image_url: img,
+      ad_code: code || null,
+      enabled: g('e').checked
+    }).eq('id', id)).error);
   },
   async removeAd(id) {
     if (!confirm('Remove this advertisement?')) return;
+
     return A.done((await sb.from('ads').update({
       title: null,
       target_url: null,
       image_url: null,
+      ad_code: null,
       enabled: false
     }).eq('id', id)).error);
   },
@@ -335,16 +362,70 @@ const A = {
 };
 
 async function ads(pg) {
-  const { data } = await sb.from('ads')
-    .select('slot,title,image_url,target_url')
+  const { data, error } = await sb.from('ads')
+    .select('slot,title,image_url,target_url,ad_code')
     .in('slot', [pg + '_top', pg + '_bottom'])
     .eq('enabled', true);
 
+  if (error) {
+    console.error('Ad loading error:', error.message);
+    return;
+  }
+
   (data || []).forEach(a => {
-    if (!ok(a.target_url)) return;
-    const el = document.getElementById(a.slot.endsWith('top') ? 'adT' : 'adB');
+    const el = document.getElementById(
+      a.slot.endsWith('top') ? 'adT' : 'adB'
+    );
+
     if (!el) return;
-    el.innerHTML = `<a href="${esc(a.target_url)}" target="_blank" rel="noopener sponsored nofollow" onclick="A.click('${a.slot}',this.href)">${ok(a.image_url) ? `<img src="${esc(a.image_url)}" alt="${esc(a.title)}">` : esc(a.title || a.target_url)}</a><small>Ad</small>`;
+
+    el.replaceChildren();
+
+    if (a.ad_code && a.ad_code.trim()) {
+      const frame = document.createElement('iframe');
+
+      frame.title = a.title || 'Advertisement';
+      frame.setAttribute(
+        'sandbox',
+        'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox'
+      );
+      frame.setAttribute('referrerpolicy', 'no-referrer');
+      frame.style.width = '100%';
+      frame.style.minHeight = '250px';
+      frame.style.border = '0';
+      frame.style.display = 'block';
+
+      frame.srcdoc = a.ad_code;
+      el.appendChild(frame);
+
+    } else if (ok(a.target_url)) {
+      const link = document.createElement('a');
+
+      link.href = a.target_url;
+      link.target = '_blank';
+      link.rel = 'noopener sponsored nofollow';
+      link.addEventListener('click', () => {
+        A.click(a.slot, a.target_url);
+      });
+
+      if (ok(a.image_url)) {
+        const img = document.createElement('img');
+        img.src = a.image_url;
+        img.alt = a.title || 'Advertisement';
+        link.appendChild(img);
+      } else {
+        link.textContent = a.title || a.target_url;
+      }
+
+      el.appendChild(link);
+    } else {
+      return;
+    }
+
+    const label = document.createElement('small');
+    label.textContent = 'Ad';
+    el.appendChild(label);
+
     seen(el, () => A.track('imp', null, { slot: a.slot }));
   });
 }
