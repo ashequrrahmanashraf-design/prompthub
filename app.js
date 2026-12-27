@@ -360,7 +360,10 @@ async function route() {
   if ((p === 'login' || p === 'register') && user) return go('#explore');
   if (p === 'admin' && !isAdm) return go(user ? '#explore' : '#login');
 
-  document.body.className = p === 'home' ? 'home' : '';
+  document.body.className =
+    p === 'home' ? 'home' :
+    p === 'admin' ? 'admin-page' :
+    'public-page';
   document.documentElement.style.setProperty('--ad-h', '0px');
 
   const r = await PAGES[p](id);
